@@ -309,7 +309,19 @@ class FlutterGooglePlacesSdkPlugin : FlutterPlugin, MethodCallHandler {
         return LatLng(lat, lng)
     }
 
+    // flutter_google_places_sdk_platform_interface 0.3.4 (the version this
+    // plugin's pubspec still requires) predates the v5 Place.Field rename and
+    // sends these legacy names for the fields whose native constant changed.
+    private val legacyPlaceFieldNames = mapOf(
+        "ADDRESS" to Place.Field.FORMATTED_ADDRESS,
+        "LAT_LNG" to Place.Field.LOCATION,
+        "NAME" to Place.Field.DISPLAY_NAME,
+        "PHONE_NUMBER" to Place.Field.NATIONAL_PHONE_NUMBER,
+        "USER_RATINGS_TOTAL" to Place.Field.USER_RATING_COUNT
+    )
+
     private fun placeFieldFromStr(it: String): Place.Field {
+        legacyPlaceFieldNames[it]?.let { field -> return field }
         try {
             return Place.Field.valueOf(it)
         } catch (e: IllegalArgumentException) {
